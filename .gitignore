@@ -1,0 +1,19 @@
+.env
+venv/
+__pycache__/
+*.pyc
+*.pyo
+temp_*.jpg
+
+# Old Lambda deployment files (not needed)
+deploy_api.py
+deploy_aws.py
+deploy_frontend.py
+deploy_lambda.py
+fix_lambda_dependencies.py
+app_aws.py
+list_models.py
+lambda/
+lambda_deploy/
+AWS_MIGRATION.txt
+QUICKSTART.txt

@@ -1,0 +1,136 @@
+═══════════════════════════════════════════════════════════════
+VIVA PREPARATION GUIDE
+═══════════════════════════════════════════════════════════════
+
+SYSTEM ARCHITECTURE
+────────────────────────────────────────────────────────────────
+
+Q: Explain your system architecture
+A: My system has 3 layers:
+   1. Frontend: HTML/CSS/JS for user interface
+   2. Backend: Flask REST API with 7 endpoints
+   3. AI Layer: Google Gemini API for intelligent features
+   
+   Data flows: User → Frontend → Flask API → Gemini API → Response
+
+Q: Why Flask?
+A: Flask is lightweight, easy to learn, perfect for prototypes,
+   and easily converts to AWS Lambda for cloud deployment.
+
+Q: Why Gemini API?
+A: Gemini supports both text and image inputs, has free tier,
+   and provides structured JSON responses for meal plans.
+
+────────────────────────────────────────────────────────────────
+CORE FEATURES EXPLANATION
+────────────────────────────────────────────────────────────────
+
+Q: How does BMR calculation work?
+A: I use Mifflin-St Jeor equation:
+   Male: BMR = 10×weight + 6.25×height - 5×age + 5
+   Female: BMR = 10×weight + 6.25×height - 5×age - 161
+   Then multiply by activity factor based on fitness goal.
+
+Q: How does meal plan generation work?
+A: 1. Get user's calorie target and dietary preference
+   2. Send structured prompt to Gemini API
+   3. Gemini returns JSON with 4 meals and macros
+   4. Store and display to user
+
+Q: How does image calorie estimation work?
+A: 1. User uploads meal photo
+   2. Send image + prompt to Gemini Vision API
+   3. AI analyzes food and estimates calories
+   4. Update user's daily calorie log
+   5. Show remaining calories
+
+Q: How does the AI coach work?
+A: 1. Include user profile in prompt for context
+   2. User asks fitness question
+   3. Gemini generates personalized short response
+   4. Display in chat interface
+
+────────────────────────────────────────────────────────────────
+TECHNICAL DECISIONS
+────────────────────────────────────────────────────────────────
+
+Q: Why in-memory storage locally?
+A: Fast for demo, no database setup needed, easy to migrate
+   to DynamoDB later without changing logic.
+
+Q: How do you handle API rate limits?
+A: Implemented exponential backoff retry mechanism:
+   - Try request
+   - If fails, wait 2^attempt seconds
+   - Retry up to 3 times
+   Also added simple caching for repeated requests.
+
+Q: Why separate gemini_service.py?
+A: Separation of concerns - keeps AI logic isolated,
+   reusable across endpoints, easier to test and maintain.
+
+────────────────────────────────────────────────────────────────
+AWS MIGRATION
+────────────────────────────────────────────────────────────────
+
+Q: How will you migrate to AWS?
+A: Step-by-step approach:
+   1. Create DynamoDB tables for data storage
+   2. Convert each Flask route to Lambda function
+   3. Create API Gateway to route requests
+   4. Upload frontend to S3 static hosting
+   5. Use S3 for meal image storage
+   6. Update frontend API URL
+
+Q: Why DynamoDB?
+A: NoSQL, serverless, auto-scaling, free tier generous,
+   perfect for key-value storage of user data.
+
+Q: Why Lambda?
+A: Serverless, pay per request, auto-scaling,
+   no server management, perfect for student projects.
+
+Q: What about Glue?
+A: AWS Glue can catalog our DynamoDB data and enable
+   analytics queries using Athena for user trend analysis.
+
+────────────────────────────────────────────────────────────────
+SECURITY & BEST PRACTICES
+────────────────────────────────────────────────────────────────
+
+Q: How do you secure API keys?
+A: Use environment variables, never hardcode,
+   .env.example for reference, actual key in .env (gitignored).
+
+Q: How do you handle errors?
+A: Try-catch blocks, return proper HTTP status codes,
+   user-friendly error messages, retry logic for API calls.
+
+Q: CORS handling?
+A: Flask-CORS enabled for local development,
+   API Gateway CORS for AWS deployment.
+
+────────────────────────────────────────────────────────────────
+DEMO FLOW
+────────────────────────────────────────────────────────────────
+
+1. Show clean UI
+2. Create user profile → Show BMR calculation
+3. Log fitness data → Show data persistence
+4. Generate meal plan → Show AI integration
+5. Chat with coach → Show contextual responses
+6. Upload meal image → Show vision AI capability
+7. Explain AWS migration plan
+
+────────────────────────────────────────────────────────────────
+FUTURE ENHANCEMENTS
+────────────────────────────────────────────────────────────────
+
+- User authentication (AWS Cognito)
+- Progress charts and analytics
+- Social features (share progress)
+- Wearable device integration
+- Push notifications for reminders
+- Multi-language support
+
+════════════════════════════════════════════════════════════════
